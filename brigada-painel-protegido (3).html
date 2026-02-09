@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Operacional - Brigada Paraquedista RJ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a3a1a 0%, #2d5a2d 100%);
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            border-left: 5px solid #ffd700;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .header p {
+            color: #ffd700;
+            font-size: 0.9em;
+        }
+
+        .admin-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .admin-btn {
+            background: #ffd700;
+            color: #1a3a1a;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .admin-btn:hover {
+            background: #ffed4e;
+        }
+
+        .admin-btn.logged-in {
+            background: #dc3545;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #2d5a2d;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .modal-content h2 {
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: #ffd700;
+            color: #1a3a1a;
+        }
+
+        .btn-primary:hover {
+            background: #ffed4e;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .controls {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .controls.active {
+            display: block;
+        }
+
+        .controls h3 {
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.9);
+            font-size: 1em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #ffd700;
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .stat-card .label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .units {
+            display: grid;
+            gap: 20px;
+        }
+
+        .unit-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 5px solid #4a7c4a;
+        }
+
+        .unit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255,215,0,0.3);
+        }
+
+        .unit-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .unit-count {
+            background: #ffd700;
+            color: #1a3a1a;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .personnel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 10px;
+        }
+
+        .person-card {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .person-card:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateX(5px);
+        }
+
+        .person-info {
+            flex: 1;
+        }
+
+        .person-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .person-status {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-servico { background: #28a745; }
+        .status-folga { background: #6c757d; }
+        .status-operacao { background: #dc3545; }
+        .status-curso { background: #007bff; }
+        .status-sobreaviso { background: #ffc107; color: #000; }
+        .status-licenca { background: #17a2b8; }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8em;
+            display: none;
+        }
+
+        .delete-btn.active {
+            display: block;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        .filter-section {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-section label {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .filter-section select {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .auto-refresh {
+            background: rgba(0,0,0,0.3);
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .auto-refresh label {
+            color: #ffd700;
+            font-size: 0.9em;
+        }
+
+        .refresh-indicator {
+            width: 10px;
+            height: 10px;
+            background: #28a745;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .last-update {
+            text-align: center;
+            color: #ffd700;
+            font-size: 0.85em;
+            margin-top: 10px;
+            opacity: 0.7;
+        }
+
+        .admin-indicator {
+            background: rgba(220, 53, 69, 0.2);
+            border: 2px solid #dc3545;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .admin-indicator.active {
+            display: block;
+        }
+
+        .admin-indicator strong {
+            color: #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-controls">
+        <button class="admin-btn" id="adminBtn" onclick="toggleAdmin()">MODO ADMIN</button>
+    </div>
+
+    <div class="header">
+        <h1>PAINEL OPERACIONAL - BRIGADA PARAQUEDISTA RJ</h1>
+        <p>Sistema de Controle de Efetivo em Tempo Real</p>
+    </div>
+
+    <div class="admin-indicator" id="adminIndicator">
+        <strong>MODO ADMINISTRADOR ATIVO</strong> - Você pode adicionar e remover militares
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="number" id="totalPessoal">0</div>
+            <div class="label">Total de Militares</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="totalServico">0</div>
+            <div class="label">Em Serviço</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="totalOperacao">0</div>
+            <div class="label">Em Operação</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="totalDisponivel">0</div>
+            <div class="label">Disponível</div>
+        </div>
+    </div>
+
+    <div class="controls" id="adminControls">
+        <h3>ADICIONAR MILITAR</h3>
+        <div class="form-group">
+            <input type="text" id="nomeInput" placeholder="Nome completo">
+            <input type="text" id="postoGradInput" placeholder="Posto/Graduação">
+            <select id="unidadeInput">
+                <option value="">Selecione a Unidade</option>
+                <option value="26º Batalhão">26º Batalhão</option>
+                <option value="1º Esquadrão">1º Esquadrão</option>
+                <option value="36º Pelotão">36º Pelotão</option>
+                <option value="1ª Companhia">1ª Companhia</option>
+                <option value="B DOMPSA">B DOMPSA</option>
+                <option value="CCOMSEX">CCOMSEX</option>
+                <option value="FAB">FAB (Apoio)</option>
+            </select>
+            <select id="statusInput">
+                <option value="">Selecione o Status</option>
+                <option value="servico">Em Serviço</option>
+                <option value="folga">De Folga</option>
+                <option value="operacao">Em Operação</option>
+                <option value="curso">Em Curso</option>
+                <option value="sobreaviso">Sobreaviso</option>
+                <option value="licenca">Licença</option>
+            </select>
+        </div>
+        <button class="btn btn-primary" onclick="adicionarMilitar()">Adicionar Militar</button>
+    </div>
+
+    <div class="filter-section">
+        <label>Filtrar por Unidade:</label>
+        <select id="filtroUnidade" onchange="filtrarUnidade()">
+            <option value="">Todas as Unidades</option>
+            <option value="26º Batalhão">26º Batalhão</option>
+            <option value="1º Esquadrão">1º Esquadrão</option>
+            <option value="36º Pelotão">36º Pelotão</option>
+            <option value="1ª Companhia">1ª Companhia</option>
+            <option value="B DOMPSA">B DOMPSA</option>
+            <option value="CCOMSEX">CCOMSEX</option>
+            <option value="FAB">FAB (Apoio)</option>
+        </select>
+
+        <label>Filtrar por Status:</label>
+        <select id="filtroStatus" onchange="filtrarUnidade()">
+            <option value="">Todos os Status</option>
+            <option value="servico">Em Serviço</option>
+            <option value="folga">De Folga</option>
+            <option value="operacao">Em Operação</option>
+            <option value="curso">Em Curso</option>
+            <option value="sobreaviso">Sobreaviso</option>
+            <option value="licenca">Licença</option>
+        </select>
+
+        <div class="auto-refresh">
+            <div class="refresh-indicator"></div>
+            <label>Atualização automática ativa</label>
+        </div>
+    </div>
+
+    <div class="units" id="unitsContainer"></div>
+
+    <div class="last-update">
+        Última atualização: <span id="lastUpdate">-</span>
+    </div>
+
+    <!-- Modal de Login -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <h2>ACESSO ADMINISTRATIVO</h2>
+            <p style="margin-bottom: 15px; opacity: 0.8;">Digite a senha de administrador:</p>
+            <input type="password" id="passwordInput" placeholder="Senha" onkeypress="if(event.key==='Enter') fazerLogin()">
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="fazerLogin()">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURAÇÃO - MUDE A SENHA AQUI
+        const SENHA_ADMIN = 'brigadasantos2026d';
+        
+        let pessoal = JSON.parse(localStorage.getItem('brigada_pessoal')) || [];
+        let isAdmin = false;
+
+        const statusLabels = {
+            'servico': 'Em Serviço',
+            'folga': 'De Folga',
+            'operacao': 'Em Operação',
+            'curso': 'Em Curso',
+            'sobreaviso': 'Sobreaviso',
+            'licenca': 'Licença'
+        };
+
+        function toggleAdmin() {
+            if (isAdmin) {
+                // Fazer logout
+                isAdmin = false;
+                document.getElementById('adminBtn').textContent = 'MODO ADMIN';
+                document.getElementById('adminBtn').classList.remove('logged-in');
+                document.getElementById('adminControls').classList.remove('active');
+                document.getElementById('adminIndicator').classList.remove('active');
+                renderizar();
+            } else {
+                // Mostrar modal de login
+                document.getElementById('loginModal').classList.add('active');
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+            }
+        }
+
+        function fazerLogin() {
+            const senha = document.getElementById('passwordInput').value;
+            
+            if (senha === SENHA_ADMIN) {
+                isAdmin = true;
+                document.getElementById('adminBtn').textContent = 'SAIR DO ADMIN';
+                document.getElementById('adminBtn').classList.add('logged-in');
+                document.getElementById('adminControls').classList.add('active');
+                document.getElementById('adminIndicator').classList.add('active');
+                fecharModal();
+                renderizar();
+            } else {
+                alert('SENHA INCORRETA!');
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+            }
+        }
+
+        function fecharModal() {
+            document.getElementById('loginModal').classList.remove('active');
+        }
+
+        function adicionarMilitar() {
+            if (!isAdmin) {
+                alert('Você precisa estar no modo administrador para adicionar militares!');
+                return;
+            }
+
+            const nome = document.getElementById('nomeInput').value.trim();
+            const postoGrad = document.getElementById('postoGradInput').value.trim();
+            const unidade = document.getElementById('unidadeInput').value;
+            const status = document.getElementById('statusInput').value;
+
+            if (!nome || !unidade || !status) {
+                alert('Preencha todos os campos obrigatórios!');
+                return;
+            }
+
+            const militar = {
+                id: Date.now(),
+                nome: nome,
+                postoGrad: postoGrad,
+                unidade: unidade,
+                status: status
+            };
+
+            pessoal.push(militar);
+            salvarDados();
+            limparFormulario();
+            renderizar();
+        }
+
+        function removerMilitar(id) {
+            if (!isAdmin) {
+                alert('Você precisa estar no modo administrador para remover militares!');
+                return;
+            }
+
+            if (confirm('Tem certeza que deseja remover este militar?')) {
+                pessoal = pessoal.filter(p => p.id !== id);
+                salvarDados();
+                renderizar();
+            }
+        }
+
+        function salvarDados() {
+            localStorage.setItem('brigada_pessoal', JSON.stringify(pessoal));
+            atualizarHorario();
+        }
+
+        function limparFormulario() {
+            document.getElementById('nomeInput').value = '';
+            document.getElementById('postoGradInput').value = '';
+            document.getElementById('unidadeInput').value = '';
+            document.getElementById('statusInput').value = '';
+        }
+
+        function atualizarStats() {
+            const total = pessoal.length;
+            const servico = pessoal.filter(p => p.status === 'servico').length;
+            const operacao = pessoal.filter(p => p.status === 'operacao').length;
+            const disponivel = pessoal.filter(p => p.status === 'folga').length;
+
+            document.getElementById('totalPessoal').textContent = total;
+            document.getElementById('totalServico').textContent = servico;
+            document.getElementById('totalOperacao').textContent = operacao;
+            document.getElementById('totalDisponivel').textContent = disponivel;
+        }
+
+        function atualizarHorario() {
+            const agora = new Date();
+            const horario = agora.toLocaleString('pt-BR');
+            document.getElementById('lastUpdate').textContent = horario;
+        }
+
+        function filtrarUnidade() {
+            renderizar();
+        }
+
+        function renderizar() {
+            const filtroUnidade = document.getElementById('filtroUnidade').value;
+            const filtroStatus = document.getElementById('filtroStatus').value;
+
+            let pessoalFiltrado = pessoal;
+
+            if (filtroUnidade) {
+                pessoalFiltrado = pessoalFiltrado.filter(p => p.unidade === filtroUnidade);
+            }
+
+            if (filtroStatus) {
+                pessoalFiltrado = pessoalFiltrado.filter(p => p.status === filtroStatus);
+            }
+
+            const unidades = [...new Set(pessoalFiltrado.map(p => p.unidade))];
+            const container = document.getElementById('unitsContainer');
+            
+            container.innerHTML = '';
+
+            if (unidades.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 40px; opacity: 0.6;">Nenhum militar cadastrado ainda.</div>';
+            }
+
+            unidades.forEach(unidade => {
+                const militaresUnidade = pessoalFiltrado.filter(p => p.unidade === unidade);
+                
+                const unitCard = document.createElement('div');
+                unitCard.className = 'unit-card';
+                
+                unitCard.innerHTML = `
+                    <div class="unit-header">
+                        <div class="unit-name">${unidade}</div>
+                        <div class="unit-count">${militaresUnidade.length} militares</div>
+                    </div>
+                    <div class="personnel-grid">
+                        ${militaresUnidade.map(militar => `
+                            <div class="person-card">
+                                <div class="person-info">
+                                    <div class="person-name">${militar.postoGrad ? militar.postoGrad + ' ' : ''}${militar.nome}</div>
+                                    <span class="person-status status-${militar.status}">
+                                        ${statusLabels[militar.status]}
+                                    </span>
+                                </div>
+                                <button class="delete-btn ${isAdmin ? 'active' : ''}" onclick="removerMilitar(${militar.id})">✕</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                container.appendChild(unitCard);
+            });
+
+            atualizarStats();
+            atualizarHorario();
+        }
+
+        // Auto-refresh a cada 30 segundos
+        setInterval(() => {
+            renderizar();
+        }, 30000);
+
+        // Adicionar alguns dados de exemplo na primeira vez
+        if (pessoal.length === 0) {
+            pessoal = [
+                {id: 1, nome: 'Silva Santos', postoGrad: 'Cap', unidade: '26º Batalhão', status: 'servico'},
+                {id: 2, nome: 'João Oliveira', postoGrad: 'Sgt', unidade: '36º Pelotão', status: 'operacao'},
+                {id: 3, nome: 'Pedro Costa', postoGrad: '1º Ten', unidade: '1ª Companhia', status: 'folga'},
+                {id: 4, nome: 'Carlos Mendes', postoGrad: 'Cb', unidade: 'B DOMPSA', status: 'sobreaviso'},
+                {id: 5, nome: 'Rafael Souza', postoGrad: 'Sd', unidade: 'CCOMSEX', status: 'curso'},
+            ];
+            salvarDados();
+        }
+
+        renderizar();
+    </script>
+</body>
+</html>
